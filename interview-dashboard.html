@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面试准备仪表盘</title>
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f5f6fa;
+    color: #2d3436;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 48px 0 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0; right: 0;
+    height: 32px;
+    background: #f5f6fa;
+    border-radius: 32px 32px 0 0;
+  }
+  .header h1 { font-size: 2rem; font-weight: 700; letter-spacing: 1px; }
+  .header p { margin-top: 8px; font-size: 1rem; opacity: .85; }
+
+  /* ===== Nav Tabs ===== */
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 18px 16px 0;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #f5f6fa;
+    padding-bottom: 10px;
+  }
+  .nav-btn {
+    border: none;
+    background: #fff;
+    color: #636e72;
+    padding: 8px 20px;
+    border-radius: 24px;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: all .25s;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    font-weight: 500;
+  }
+  .nav-btn:hover { color: #667eea; box-shadow: 0 2px 8px rgba(102,126,234,.18); }
+  .nav-btn.active { background: #667eea; color: #fff; box-shadow: 0 4px 14px rgba(102,126,234,.35); }
+
+  /* ===== Main Container ===== */
+  .container { max-width: 900px; margin: 0 auto; padding: 20px 20px 60px; }
+
+  /* ===== Section ===== */
+  .section { display: none; animation: fadeIn .35s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-left: 14px;
+    border-left: 4px solid #667eea;
+    color: #2d3436;
+  }
+
+  /* ===== Cards ===== */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    transition: box-shadow .25s, transform .2s;
+    cursor: default;
+  }
+  .card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.09); transform: translateY(-2px); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 1.05rem; font-weight: 600; }
+  .card-tag {
+    display: inline-block;
+    font-size: .75rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+  .tag-blue   { background: #e8edfb; color: #667eea; }
+  .tag-green  { background: #dff9e7; color: #27ae60; }
+  .tag-orange { background: #fef3e2; color: #e67e22; }
+  .tag-purple { background: #f0e6f6; color: #8e44ad; }
+  .tag-red    { background: #fde8e8; color: #e74c3c; }
+
+  .card-body { margin-top: 12px; color: #555; font-size: .95rem; line-height: 1.8; }
+  .card-body.hidden { display: none; }
+  .card-toggle {
+    display: inline-block;
+    margin-top: 10px;
+    color: #667eea;
+    font-size: .85rem;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 500;
+  }
+  .card-toggle:hover { text-decoration: underline; }
+
+  /* ===== Dimension Labels ===== */
+  .dim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .dim-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    border-top: 4px solid #667eea;
+    transition: transform .2s;
+  }
+  .dim-card:hover { transform: translateY(-3px); }
+  .dim-card h3 { font-size: 1rem; margin-bottom: 8px; color: #2d3436; }
+  .dim-card .q-list { list-style: none; }
+  .dim-card .q-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: .92rem;
+    color: #555;
+    position: relative;
+    padding-left: 18px;
+  }
+  .dim-card .q-list li:last-child { border-bottom: none; }
+  .dim-card .q-list li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 16px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #667eea;
+    opacity: .4;
+  }
+
+  /* ===== Elevator Pitch ===== */
+  .pitch-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    position: relative;
+  }
+  .pitch-box .quote-mark {
+    font-size: 4rem;
+    color: #667eea;
+    opacity: .15;
+    position: absolute;
+    top: 10px; left: 20px;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+  .pitch-text {
+    font-size: 1.1rem;
+    line-height: 2;
+    color: #2d3436;
+    padding: 10px 0 0 10px;
+    border-left: 3px solid #667eea;
+  }
+  .pitch-meta {
+    margin-top: 18px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .pitch-meta span {
+    font-size: .82rem;
+    color: #999;
+    background: #f5f6fa;
+    padding: 4px 12px;
+    border-radius: 8px;
+  }
+
+  /* ===== Checklist ===== */
+  .check-list { list-style: none; }
+  .check-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: background .2s;
+  }
+  .check-item:hover { background: #fafbff; }
+  .check-item input[type="checkbox"] {
+    width: 20px; height: 20px;
+    margin-top: 3px;
+    accent-color: #667eea;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .check-item label { cursor: pointer; }
+  .check-item .dim-label {
+    font-size: .78rem;
+    color: #999;
+    margin-top: 4px;
+  }
+  .check-item.checked label { text-decoration: line-through; color: #aaa; }
+  .check-progress {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: .95rem;
+    color: #636e72;
+  }
+  .check-progress .bar-wrap {
+    background: #e9ecef;
+    border-radius: 10px;
+    height: 8px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .check-progress .bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transition: width .4s ease;
+  }
+
+  /* ===== Timer ===== */
+  .timer-wrap {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .timer-display {
+    font-size: 5rem;
+    font-weight: 200;
+    font-variant-numeric: tabular-nums;
+    color: #2d3436;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+  }
+  .timer-label { font-size: .9rem; color: #999; margin-bottom: 30px; }
+  .timer-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .timer-btn {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 24px;
+    font-size: .92rem;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .25s;
+  }
+  .btn-start { background: #667eea; color: #fff; }
+  .btn-start:hover { background: #5a6fd6; }
+  .btn-pause { background: #fdcb6e; color: #2d3436; }
+  .btn-pause:hover { background: #f0b93a; }
+  .btn-reset { background: #dfe6e9; color: #636e72; }
+  .btn-reset:hover { background: #c8d1d6; }
+  .timer-presets {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .preset-btn {
+    background: #fff;
+    border: 1.5px solid #ddd;
+    padding: 6px 16px;
+    border-radius: 18px;
+    font-size: .82rem;
+    cursor: pointer;
+    color: #636e72;
+    transition: all .2s;
+  }
+  .preset-btn:hover { border-color: #667eea; color: #667eea; }
+  .preset-btn.active { border-color: #667eea; background: #f0f3ff; color: #667eea; }
+
+  .timer-alert {
+    display: none;
+    margin-top: 20px;
+    padding: 14px 24px;
+    background: #fde8e8;
+    color: #e74c3c;
+    border-radius: 12px;
+    font-weight: 500;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
+
+  /* ===== Tips ===== */
+  .tip-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    border-left: 4px solid;
+  }
+  .tip-card.tip-blue   { border-color: #667eea; }
+  .tip-card.tip-green  { border-color: #27ae60; }
+  .tip-card.tip-orange { border-color: #e67e22; }
+  .tip-card h3 { font-size: 1rem; margin-bottom: 8px; }
+  .tip-card p { color: #555; font-size: .93rem; }
+  .tip-example {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    font-size: .88rem;
+    color: #636e72;
+    font-style: italic;
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 30px 0 10px;
+    color: #b2bec3;
+    font-size: .8rem;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.5rem; }
+    .timer-display { font-size: 3.5rem; }
+    .dim-grid { grid-template-columns: 1fr; }
+    .nav { gap: 4px; }
+    .nav-btn { padding: 6px 14px; font-size: .82rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<div class="header">
+  <h1>面试准备仪表盘</h1>
+  <p>晋升 / 转岗面试 · 你的专属备战工具</p>
+</div>
+
+<!-- ===== Navigation ===== -->
+<div class="nav" id="nav">
+  <button class="nav-btn active" data-tab="stories">故事库</button>
+  <button class="nav-btn" data-tab="questions">高频题库</button>
+  <button class="nav-btn" data-tab="pitch">电梯演讲</button>
+  <button class="nav-btn" data-tab="checklist">自评清单</button>
+  <button class="nav-btn" data-tab="timer">倒计时</button>
+  <button class="nav-btn" data-tab="tips">表达锦囊</button>
+</div>
+
+<div class="container">
+
+<!-- ==========================================
+     SECTION 1: 故事库
+     ========================================== -->
+<div class="section active" id="sec-stories">
+  <h2 class="section-title">核心故事库</h2>
+  <p style="color:#999;margin-bottom:18px;font-size:.9rem;">每个故事标注了对应的面试维度，点击展开查看详细话术。持续补充你的实战案例。</p>
+
+  <!-- Story 1 -->
+  <div class="card" data-expand>
+    <div class="card-header">
+      <span class="card-title">MaaS赛道聚焦：AI Coding + AI办公双赛道判断</span>
+      <span class="card-tag tag-blue">Owner心态</span>
+    </div>
+    <p style="color:#888;font-size:.85rem;margin-top:6px;">关键词：市场洞察、战略聚焦、资源取舍</p>
+    <div class="card-body hidden">
+      <p><strong>情境：</strong>在MaaS商业化推进中，面临多条赛道选择。</p>
+      <p><strong>判断：</strong>基于市场数据和客户需求，主动判断AI Coding和AI办公是两个可以快速转化的赛道——AI Coding赛道全球增速快、客户付费意愿明确；AI办公赛道客户基数大、落地门槛低。</p>
+      <p><strong>行动：</strong>将资源聚焦到这两个方向，而不是撒胡椒面式地铺所有赛道。</p>
+      <p><strong>结果：</strong>在短期内实现了可验证的商业成果。</p>
+    </div>
+    <span class="card-toggle">展开详情 ▾</span>
+  </div>
+
+  <!-- Story 2 -->
+  <div class="card" data-expand>
+    <div class="card-header">
+      <span class="card-title">加福加德分期签约260万</span>
+      <span class="card-tag tag-green">客户第一</span>
+    </div>
+    <p style="color:#888;font-size:.85rem;margin-top:6px;">关键词：客户价值、长期主义、信任建立</p>
+    <div class="card-body hidden">
+      <p>（待补充你的详细话术——建议用STAR格式描述情境、任务、行动、结果）</p>
+    </div>
+    <span class="card-toggle">展开详情 ▾</span>
+  </div>
+
+  <!-- Story 3 -->
+  <div class="card" data-expand>
+    <div class="card-header">
+      <span class="card-title">立白项目分歧处理</span>
+      <span class="card-tag tag-purple">团队合作</span>
+    </div>
+    <p style="color:#888;font-size:.85rem;margin-top:6px;">关键词：跨团队协作、分歧化解、目标对齐</p>
+    <div class="card-body hidden">
+      <p>（待补充你的详细话术——重点描述分歧是什么、你怎么推动共识、最终结果如何）</p>
+    </div>
+    <span class="card-toggle">展开详情 ▾</span>
+  </div>
+
+  <!-- Add more stories placeholder -->
+  <div class="card" style="border:2px dashed #ddd;background:transparent;box-shadow:none;text-align:center;padding:30px;">
+    <p style="color:#aaa;font-size:.95rem;">+ 继续添加你的故事卡片</p>
+    <p style="color:#ccc;font-size:.82rem;margin-top:4px;">用 Qoder 告诉我你的新故事，我会帮你加进来</p>
+  </div>
+</div>
+
+<!-- ==========================================
+     SECTION 2: 高频题库
+     ========================================== -->
+<div class="section" id="sec-questions">
+  <h2 class="section-title">高频题库</h2>
+  <p style="color:#999;margin-bottom:18px;font-size:.9rem;">按面试维度分类，覆盖晋升/转岗面试的核心考察方向。</p>
+
+  <div class="dim-grid">
+    <div class="dim-card" style="border-color:#667eea;">
+      <h3>战略与判断力</h3>
+      <ul class="q-list">
+        <li>你做过哪些关键决策体现了你的战略眼光？</li>
+        <li>怎么判断AI Coding和AI办公是优先赛道？</li>
+        <li>信息不充分时你怎么做决策？举个例子？</li>
+      </ul>
+    </div>
+
+    <div class="dim-card" style="border-color:#27ae60;">
+      <h3>创业心态与主动性</h3>
+      <ul class="q-list">
+        <li>像创业一样在工作——你怎么理解这句话？</li>
+        <li>创业心态和大厂流程规范不矛盾吗？</li>
+        <li>你踩过什么坑？从中反思了什么？</li>
+        <li>你怎么把这种心态带给团队？</li>
+      </ul>
+    </div>
+
+    <div class="dim-card" style="border-color:#e67e22;">
+      <h3>团队协作与领导力</h3>
+      <ul class="q-list">
+        <li>团队出现分歧时你怎么处理？</li>
+        <li>怎么在跨团队协作中推动事情？</li>
+        <li>你怎么平衡授权和管控？</li>
+      </ul>
+    </div>
+
+    <div class="dim-card" style="border-color:#8e44ad;">
+      <h3>价值观与文化</h3>
+      <ul class="q-list">
+        <li>用一个例子说明你怎么践行"客户第一"？</li>
+        <li>团队合作中你最大的挑战是什么？</li>
+        <li>你怎么理解"拥抱变化"？</li>
+      </ul>
+    </div>
+
+    <div class="dim-card" style="border-color:#e74c3c;">
+      <h3>压力与成长</h3>
+      <ul class="q-list">
+        <li>说一个你压力最大的项目，你怎么扛过来的？</li>
+        <li>你做过的最艰难的决定是什么？</li>
+        <li>过去一年你最大的成长是什么？</li>
+      </ul>
+    </div>
+
+    <div class="dim-card" style="border-color:#00b894;">
+      <h3>职业规划与动机</h3>
+      <ul class="q-list">
+        <li>为什么想转岗/晋升？</li>
+        <li>未来2-3年你想做什么？</li>
+        <li>新岗位你最想解决的第一件事是什么？</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     SECTION 3: 电梯演讲
+     ========================================== -->
+<div class="section" id="sec-pitch">
+  <h2 class="section-title">30秒电梯演讲</h2>
+  <p style="color:#999;margin-bottom:18px;font-size:.9rem;">面试前快速过一遍，进入状态。</p>
+
+  <div class="pitch-box">
+    <span class="quote-mark">"</span>
+    <div class="pitch-text">
+      我在过去的工作中一直在实践"像创业一样工作"——不是蛮干，而是用 owner 的心态去发现机会、用最少的资源撬动最大的结果、对最终的商业结果负责。比如在 MaaS 赛道推进中，我主动判断了 AI Coding 和 AI 办公两个快速转化方向，聚焦资源后在短期内实现了可验证的商业成果。我相信这种创业心态，是我在更大范围内创造价值的底层能力。
+    </div>
+    <div class="pitch-meta">
+      <span>约30秒</span>
+      <span>适用于：自我介绍收尾 / 总结陈词</span>
+      <span>主题：创业心态</span>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;">
+    <h3 style="font-size:1rem;margin-bottom:12px;color:#636e72;">其他版本的电梯演讲（待添加）</h3>
+    <div class="card" style="border:2px dashed #ddd;background:transparent;box-shadow:none;text-align:center;padding:30px;">
+      <p style="color:#aaa;font-size:.95rem;">+ 添加针对不同主题的电梯演讲版本</p>
+      <p style="color:#ccc;font-size:.82rem;margin-top:4px;">比如：领导力版本、业务成果版本、转型动机版本</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     SECTION 4: 自评清单
+     ========================================== -->
+<div class="section" id="sec-checklist">
+  <h2 class="section-title">自评清单</h2>
+  <p style="color:#999;margin-bottom:18px;font-size:.9rem;">每准备完一个回答，用这个清单自检。至少命中4项才算立得住。</p>
+
+  <div class="check-progress">
+    <span id="check-count">0 / 6 已完成</span>
+    <div class="bar-wrap"><div class="bar-fill" id="check-bar" style="width:0%"></div></div>
+  </div>
+
+  <ul class="check-list" id="checklist">
+    <li class="check-item">
+      <input type="checkbox" id="c1">
+      <label for="c1">
+        <div><strong>主动性</strong> —— 这件事是你发起的，还是被安排的？</div>
+        <div class="dim-label">考察：你是否具备Owner心态，不等分配主动定义问题</div>
+      </label>
+    </li>
+    <li class="check-item">
+      <input type="checkbox" id="c2">
+      <label for="c2">
+        <div><strong>判断力</strong> —— 你能说清楚为什么选这个方向而不是别的？</div>
+        <div class="dim-label">考察：你在信息不充分时做正确决策的能力</div>
+      </label>
+    </li>
+    <li class="check-item">
+      <input type="checkbox" id="c3">
+      <label for="c3">
+        <div><strong>资源杠杆</strong> —— 你有没有用小于预期的资源做出了超出预期的结果？</div>
+        <div class="dim-label">考察：资源整合与杠杆放大的能力</div>
+      </label>
+    </li>
+    <li class="check-item">
+      <input type="checkbox" id="c4">
+      <label for="c4">
+        <div><strong>闭环交付</strong> —— 你能从头到尾讲清楚，包括最终数据？</div>
+        <div class="dim-label">考察：端到端负责的闭环思维</div>
+      </label>
+    </li>
+    <li class="check-item">
+      <input type="checkbox" id="c5">
+      <label for="c5">
+        <div><strong>反思能力</strong> —— 你能说出过程中犯过的错和调整？</div>
+        <div class="dim-label">考察：自我认知与迭代成长</div>
+      </label>
+    </li>
+    <li class="check-item">
+      <input type="checkbox" id="c6">
+      <label for="c6">
+        <div><strong>可复制性</strong> —— 这套方法能不能迁移到新岗位/更大范围？</div>
+        <div class="dim-label">考察：能力的可迁移性与规模化潜力</div>
+      </label>
+    </li>
+  </ul>
+</div>
+
+<!-- ==========================================
+     SECTION 5: 倒计时
+     ========================================== -->
+<div class="section" id="sec-timer">
+  <h2 class="section-title">回答倒计时</h2>
+  <p style="color:#999;margin-bottom:10px;font-size:.9rem;">模拟限时回答，训练节奏感。</p>
+
+  <div class="timer-wrap">
+    <div class="timer-display" id="timerDisplay">02:00</div>
+    <div class="timer-label" id="timerLabel">选择一个预设时间，然后开始</div>
+
+    <div class="timer-presets">
+      <button class="preset-btn active" data-sec="30">30秒</button>
+      <button class="preset-btn" data-sec="60">1分钟</button>
+      <button class="preset-btn" data-sec="120">2分钟</button>
+      <button class="preset-btn" data-sec="180">3分钟</button>
+      <button class="preset-btn" data-sec="300">5分钟</button>
+    </div>
+
+    <div style="margin-top:28px;" class="timer-btns">
+      <button class="timer-btn btn-start" id="btnStart">开始</button>
+      <button class="timer-btn btn-pause" id="btnPause" style="display:none;">暂停</button>
+      <button class="timer-btn btn-reset" id="btnReset">重置</button>
+    </div>
+
+    <div class="timer-alert" id="timerAlert">时间到！</div>
+  </div>
+</div>
+
+<!-- ==========================================
+     SECTION 6: 表达锦囊
+     ========================================== -->
+<div class="section" id="sec-tips">
+  <h2 class="section-title">高分表达锦囊</h2>
+
+  <div class="tip-card tip-blue">
+    <h3>用数字说话，不用形容词说话</h3>
+    <p>评委对"很好""很多""效果显著"这种词已经免疫了。数字才是记忆点。</p>
+    <div class="tip-example">
+      <strong>差的：</strong>"我很有创业精神，做了很多事情，效果很好。"<br>
+      <strong>好的：</strong>"我用3个月时间，调动了2个跨团队资源，把客户转化周期从6周缩短到2周。"
+    </div>
+  </div>
+
+  <div class="tip-card tip-green">
+    <h3>用对比制造记忆点</h3>
+    <p>对比能让评委快速理解你的不同之处，比平铺直叙有力得多。</p>
+    <div class="tip-example">
+      "别的团队在等总部给方向的时候，我们已经自己跑完了第一轮客户验证。"
+    </div>
+  </div>
+
+  <div class="tip-card tip-orange">
+    <h3>收尾时落到可迁移的能力模型</h3>
+    <p>不要让回答散掉，最后用一句话提炼核心能力，让评委觉得你有体系化思维。</p>
+    <div class="tip-example">
+      "对我来说，像创业一样工作，本质上是三种能力：<strong>市场嗅觉</strong>（判断方向）、<strong>资源整合</strong>（杠杆放大）、<strong>闭环交付</strong>（端到端负责）。"
+    </div>
+  </div>
+</div>
+
+<div class="footer">面试准备仪表盘 · Built with Qoder</div>
+
+</div><!-- /container -->
+
+<script>
+/* ===== Tab Navigation ===== */
+const navBtns = document.querySelectorAll('.nav-btn');
+const sections = document.querySelectorAll('.section');
+navBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    navBtns.forEach(b => b.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('sec-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo({ top: 0 });
+  });
+});
+
+/* ===== Card Expand/Collapse ===== */
+document.querySelectorAll('[data-expand]').forEach(card => {
+  const toggle = card.querySelector('.card-toggle');
+  const body = card.querySelector('.card-body');
+  toggle.addEventListener('click', () => {
+    const isOpen = !body.classList.contains('hidden');
+    body.classList.toggle('hidden');
+    toggle.textContent = isOpen ? '展开详情 ▾' : '收起 ▴';
+  });
+});
+
+/* ===== Checklist ===== */
+const checks = document.querySelectorAll('#checklist input[type="checkbox"]');
+const countEl = document.getElementById('check-count');
+const barEl = document.getElementById('check-bar');
+checks.forEach(cb => {
+  cb.addEventListener('change', () => {
+    cb.closest('.check-item').classList.toggle('checked', cb.checked);
+    const done = [...checks].filter(c => c.checked).length;
+    countEl.textContent = done + ' / ' + checks.length + ' 已完成';
+    barEl.style.width = (done / checks.length * 100) + '%';
+  });
+});
+
+/* ===== Timer ===== */
+let timerSec = 30, timerLeft = 30, timerInterval = null, timerRunning = false;
+const display = document.getElementById('timerDisplay');
+const label = document.getElementById('timerLabel');
+const alert_el = document.getElementById('timerAlert');
+const btnStart = document.getElementById('btnStart');
+const btnPause = document.getElementById('btnPause');
+const btnReset = document.getElementById('btnReset');
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (timerRunning) return;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    timerSec = parseInt(btn.dataset.sec);
+    timerLeft = timerSec;
+    display.textContent = fmt(timerLeft);
+    alert_el.style.display = 'none';
+    label.textContent = '已设定 ' + timerSec + ' 秒';
+  });
+});
+
+btnStart.addEventListener('click', () => {
+  if (timerRunning) return;
+  timerRunning = true;
+  alert_el.style.display = 'none';
+  btnStart.style.display = 'none';
+  btnPause.style.display = '';
+  label.textContent = '计时中...';
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    display.textContent = fmt(timerLeft);
+    if (timerLeft <= 10) display.style.color = '#e74c3c';
+    if (timerLeft <= 0) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      btnStart.style.display = '';
+      btnPause.style.display = 'none';
+      alert_el.style.display = 'block';
+      label.textContent = '时间到！';
+      display.style.color = '#e74c3c';
+    }
+  }, 1000);
+});
+
+btnPause.addEventListener('click', () => {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  btnStart.style.display = '';
+  btnPause.style.display = 'none';
+  label.textContent = '已暂停 — ' + fmt(timerLeft) + ' 剩余';
+});
+
+btnReset.addEventListener('click', () => {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerLeft = timerSec;
+  display.textContent = fmt(timerLeft);
+  display.style.color = '#2d3436';
+  btnStart.style.display = '';
+  btnPause.style.display = 'none';
+  alert_el.style.display = 'none';
+  label.textContent = '已重置';
+});
+
+// Init display
+display.textContent = fmt(timerLeft);
+</script>
+</body>
+</html>
